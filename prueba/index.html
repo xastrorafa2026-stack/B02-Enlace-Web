@@ -23,9 +23,9 @@
       const estado = document.getElementById("estado");
       const boton = document.getElementById("abrir");
 
-      const dateOk = /^\\d{4}-\\d{2}-\\d{2}$/.test(date || "") &&
+      const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(date || "") &&
         !Number.isNaN(Date.parse(date + "T00:00:00"));
-      const timeOk = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time || "");
+      const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(time || "");
       const labelOk = label.length > 0 && label.length <= 50 &&
         params.getAll("label").length <= 1;
 
@@ -54,7 +54,7 @@
         date: date,
         time: time,
         label: label
-      }).toString().replace(/\\+/g, "%20");
+      }).toString().replace(/\+/g, "%20");
       const deepLink = "b02://alarm?" + query;
       boton.disabled = false;
       boton.addEventListener("click", () => {
