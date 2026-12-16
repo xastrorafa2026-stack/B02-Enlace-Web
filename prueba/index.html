@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B02 - Solicitud variable de prueba</title>
+</head>
+<body>
+  <h2>B02 - Solicitud de alarma</h2>
+  <p>Revisá los datos antes de abrir la aplicación.</p>
+  <p id="datos">Leyendo solicitud...</p>
+  <p id="estado" role="status"></p>
+  <button id="abrir" type="button" disabled>Abrir B02</button>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const date = params.get("date");
+      const time = params.get("time");
+      const label = (params.get("label") || "Despertar").trim();
+
+      const datos = document.getElementById("datos");
+      const estado = document.getElementById("estado");
+      const boton = document.getElementById("abrir");
+
+      const dateOk = /^\\d{4}-\\d{2}-\\d{2}$/.test(date || "") &&
+        !Number.isNaN(Date.parse(date + "T00:00:00"));
+      const timeOk = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time || "");
+      const labelOk = label.length > 0 && label.length <= 50 &&
+        !params.getAll("label").slice(1).length;
+
+      if (!dateOk || !timeOk || !labelOk ||
+          params.getAll("date").length !== 1 ||
+          params.getAll("time").length !== 1) {
+        datos.textContent = "No se pudo interpretar la solicitud.";
+        estado.textContent = "Faltan datos o hay datos repetidos o inválidos. Volvé a pedir el enlace.";
+        return;
+      }
+
+      const [year, month, day] = date.split("-").map(Number);
+      const [hour, minute] = time.split(":").map(Number);
+      const requested = new Date(year, month - 1, day, hour, minute);
+      if (requested.getFullYear() !== year || requested.getMonth() !== month - 1 ||
+          requested.getDate() !== day || requested.getHours() !== hour ||
+          requested.getMinutes() !== minute || requested <= new Date()) {
+        datos.textContent = "La fecha y hora no son válidas o ya pasaron.";
+        estado.textContent = "Pedí una nueva solicitud con fecha y hora futuras.";
+        return;
+      }
+
+      datos.textContent = "Nombre: " + label + " | Fecha: " + date + " | Hora: " + time;
+      estado.textContent = "Esta prueba solo envía los datos a B02. No programa ninguna alarma.";
+      const deepLink = "b02://alarm?" + new URLSearchParams({
+        date: date,
+        time: time,
+        label: label
+      }).toString();
+      boton.disabled = false;
+      boton.addEventListener("click", () => {
+        window.location.href = deepLink;
+      });
+    })();
+  </script>
+</body>
+</html>
